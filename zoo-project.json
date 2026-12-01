@@ -1,0 +1,21 @@
+{
+  "zookeep-project-guid": "0185d472-efb7-437f-bc70-6f867d5ece5a",
+  "name": "pymast",
+  "repo-type": "python-2026-03",
+  "license": "CC0-1.0",
+  "repository": {
+    "name": "pymast",
+    "visibility": "public"
+  },
+  "python": {
+    "distribution": {
+      "name": "pymast"
+    },
+    "import-packages": [
+      {
+        "name": "pymast",
+        "path": "src/pymast"
+      }
+    ]
+  }
+}
