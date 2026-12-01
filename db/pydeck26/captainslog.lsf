@@ -1,0 +1,14 @@
+title: Captain's Log
+version: 1
+
+
+== 2026-11-30 23:57:08 ==
+guid: c16f1f9c-2a8f-47f3-9758-21f58cb62bf8
+date: 2026-11-30
+time: 23:57:08
+hook: first implementation
+tags: implementation
+major: true
+indent: 2
+
+  I just told it to implement it from PDF.  But it's missing some things.  For example I notice it can only support single-instance machines right now.
