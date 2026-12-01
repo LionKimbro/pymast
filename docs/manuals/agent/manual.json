@@ -1,0 +1,242 @@
+{
+  "document_id": "pymast.agent-manual.v1",
+  "schema_version": 1,
+  "title": "PyMaST Agent Manual",
+  "distribution": {
+    "name": "pymast",
+    "version": "0.1.0",
+    "requires_python": ">=3.10",
+    "scope": "Threaded machine lifecycle and mobile-stack transport within one Python process."
+  },
+  "path_base": "repository root",
+  "sources": {
+    "public_exports": "src/pymast/__init__.py",
+    "lifecycle_and_routing": "src/pymast/lifecycle.py",
+    "frame_format": "src/pymast/mobile_stack.py",
+    "tk_host": "src/pymast/tk_host.py",
+    "notes_editor": "examples/tk-notes/src/pymast_notes/editor.py",
+    "instance_design": "docs/architecture/instance-based-machines.md",
+    "headless_tests": "tests/test_lifecycle.py",
+    "gui_tests": "guitests/test_notes_editor.py",
+    "human_manual": "docs/manuals/human/index.html"
+  },
+  "configuration": {
+    "argument": "A mapping keyed by uppercase machine type names.",
+    "machine_type_name_pattern": "^[A-Z][A-Z0-9-]*$",
+    "reserved_type_names": {
+      "CORE": "Reserved for the runtime.",
+      "TKINTER": "Main-thread machine. It must be a singleton and is required by run_tk."
+    },
+    "fields": {
+      "kind": {
+        "allowed": ["singleton", "instance-based"],
+        "default": "singleton"
+      },
+      "providers": {
+        "type": "Iterable of declared singleton type names",
+        "default": [],
+        "constraints": ["The dependency graph must be acyclic."]
+      },
+      "setup": {
+        "signature": "setup()",
+        "optional": true,
+        "state": "RISING"
+      },
+      "dispatch": {
+        "signature": "dispatch(stack)",
+        "optional": true,
+        "state": "UP",
+        "required_to_receive_stacks": true
+      },
+      "teardown": {
+        "signature": "teardown()",
+        "optional": true,
+        "state": "FALLING"
+      }
+    },
+    "hook_execution": "Hooks run synchronously on their owning machine's thread. TKINTER hooks run on main.",
+    "singleton": {
+      "required_for_minimal_up": true,
+      "address": "Lowercase machine type name."
+    },
+    "instance_based": {
+      "required_for_minimal_up": false,
+      "address": "Lowercase machine type name followed by a hyphen and a positive integer. Allocation skips occupied addresses.",
+      "address_reuse": "An allocated address is never reused during that run.",
+      "lifetime": "Available while UP is desired until explicit retirement or shutdown. A worker that reaches DOWN is joined and delisted."
+    }
+  },
+  "lifecycle": {
+    "system_desire": {
+      "field": "system_should_be_up",
+      "type": "bool",
+      "true": "Request convergence toward UP.",
+      "false": "Close fresh admission and converge toward DOWN after accepted work settles."
+    },
+    "actual_states": {
+      "DOWN": "Service is inactive and provider claims are released.",
+      "RISING": "Setup is committed and the instance holds its providers UP.",
+      "UP": "Dispatch and eligible addressed delivery are available.",
+      "FALLING": "Teardown is committed. Provider claims hold until DOWN."
+    },
+    "invariants": [
+      "Desired direction, lifecycle commitments, and admission are ordered by one core mutex.",
+      "Providers are UP before a dependent commits RISING and stay UP until that dependent reaches DOWN.",
+      "Committed setup and teardown finish before ordinary convergence reacts to another direction.",
+      "A machine begins teardown at a safe point with empty inboxes and no busy hold.",
+      "A singleton starts falling during desired DOWN once its active dependents release it.",
+      "An instance-based machine can start falling during desired DOWN or after requesting retirement.",
+      "Ordinary close requires desired DOWN, DOWN machines, and joined workers. The Tk host completes its own close on main."
+    ],
+    "snapshot": {
+      "top_level_fields": ["phase", "system_should_be_up", "machines"],
+      "phases": ["unconfigured", "configured", "running", "closing", "closed"],
+      "machine_key": {
+        "singleton": "Uppercase type name",
+        "instance_based": "Lowercase instance address"
+      },
+      "machine_fields": {
+        "type": "str",
+        "address": "str",
+        "state": "DOWN | RISING | UP | FALLING",
+        "providers": "tuple of singleton type names",
+        "busy": "bool",
+        "retiring": "bool"
+      }
+    }
+  },
+  "transport": {
+    "stack_shape": { "TYPE": "MOBILE-STACK", "STACK": [], "REGISTERS": {} },
+    "frame_shape": {
+      "TARGET-MACHINE": "MACHINE-TYPE",
+      "TARGET-INSTANCE": null,
+      "OPERATION": "DO-WORK",
+      "PAYLOAD": null
+    },
+    "python_value_note": "JSON null represents Python None in the examples.",
+    "frame_fields": {
+      "TARGET-MACHINE": "Configured destination type, expressed as a string.",
+      "TARGET-INSTANCE": "A lowercase address string or None.",
+      "OPERATION": "An application-defined string or None.",
+      "PAYLOAD": "Application data for the current frame."
+    },
+    "routing_rules": [
+      { "kind": "singleton", "target_instance": null, "action": "Use the configured singleton if UP." },
+      { "kind": "instance-based", "target_instance": null, "action": "Create a fresh RISING instance when its providers are UP. Write the allocated address into the launch frame and enqueue the stack before starting the worker." },
+      { "kind": "either", "target_instance": "explicit address", "action": "Use the existing UP instance when its type and address match." }
+    ],
+    "requires_for_all_routes": [
+      "The run is accepting work and has no recorded fatal failure.",
+      "The destination type is configured and has a dispatch hook.",
+      "The current envelope and frame pass validation."
+    ],
+    "flags": {
+      "priority": "Enqueue into the priority FIFO for this hop. Priority runs before the normal FIFO at the next dispatch.",
+      "settlement": "Permit work that completes an admitted obligation during desired DOWN or to a retiring UP instance. A new instance requested by settlement still needs UP providers."
+    },
+    "admission": {
+      "fresh": "Allowed when the system desires UP and the destination is eligible. Retirement closes fresh admission immediately to that address.",
+      "true_return": "The runtime owns the stack and its mutable contents. Release sender-side access and retained mutable aliases.",
+      "false_return": "The caller still owns the declined stack and can inspect it or decide whether to retry."
+    },
+    "dispatch": [
+      "The last frame is current. To set up a round trip, push the reply frame before the request frame.",
+      "Dispatch handlers consume or arrange the current frame and the remaining continuation.",
+      "The registers travel with the stack and can carry intermediate values and results.",
+      "Return from dispatch to route any remaining frame as normal settlement. An empty frame list completes the stack.",
+      "Use submit_stack for a separate stack. Calling it with the current dispatch stack raises ValueError.",
+      "An undeliverable admitted continuation fails the run and makes the stack available in lost-and-found."
+    ]
+  },
+  "api": {
+    "pymast": {
+      "configure_system": {
+        "signature": "configure_system(declarations: Mapping[str, Mapping]) -> None",
+        "effect": "Install validated declarations, initialize singleton records, and clear previous lost-and-found. Call before each run.",
+        "errors": "Configuration while running or closing raises RuntimeError. Invalid declarations raise validation errors."
+      },
+      "run_system": {
+        "signature": "run_system() -> None",
+        "effect": "Run the worker-only core synchronously until shutdown."
+      },
+      "run_tk": {
+        "signature": "run_tk(root) -> None",
+        "effect": "Run the configured TKINTER machine and its application-owned Tk loop on main. Returns after the core has joined workers and the loop has closed."
+      },
+      "get_lifecycle": {
+        "signature": "get_lifecycle() -> dict",
+        "effect": "Return a detached snapshot of the current lifecycle facts."
+      },
+      "get_machine_address": {
+        "signature": "get_machine_address() -> str",
+        "context": "A machine's current hook",
+        "effect": "Return the instance address. Outside a hook, raises RuntimeError."
+      },
+      "set_desired_state": {
+        "signature": "set_desired_state(should_be_up: bool) -> bool",
+        "effect": "Request a direction. Returns true when the running core accepts it. A non-Boolean direction raises TypeError."
+      },
+      "set_machine_busy": {
+        "signature": "set_machine_busy(busy: bool) -> None",
+        "context": "A machine's current hook. Taking a hold requires actual UP.",
+        "effect": "Set or clear that instance's single Boolean hold. Keep it set while an application obligation still requires the machine to stay UP."
+      },
+      "request_machine_retirement": {
+        "signature": "request_machine_retirement() -> None",
+        "context": "An instance-based machine's current hook",
+        "effect": "Close fresh admission to this instance. Forward the current continuation on dispatch return, drain accepted work, and retire when the busy hold has cleared. The system may continue to desire UP.",
+        "errors": "Calling outside a hook or from a singleton raises RuntimeError."
+      },
+      "submit_stack": {
+        "signature": "submit_stack(stack: dict, flags: list[str] | None = None) -> bool",
+        "effect": "Check and route a nonempty stack. The Boolean return indicates whether custody transferred.",
+        "errors": "Invalid stack shape, flags, or submitting the stack already being dispatched raises ValueError."
+      },
+      "take_lost_stack": {
+        "signature": "take_lost_stack() -> dict | None",
+        "effect": "Remove and take ownership of one interrupted or undeliverable admitted stack. None means the queue is empty."
+      }
+    },
+    "pymast.mobile_stack": {
+      "create_stack": "create_stack() -> dict",
+      "create_frame": "create_frame(target: str, operation: str) -> dict",
+      "push_frame": "push_frame(stack: dict, frame: dict) -> None",
+      "top_frame": "top_frame(stack: dict) -> dict",
+      "pop_frame": "pop_frame(stack: dict) -> dict",
+      "validate_stack": "validate_stack(stack: dict) -> None"
+    },
+    "mobile_stack_notes": [
+      "create_frame initially sets TARGET-INSTANCE and PAYLOAD to None. Assign to those fields before submitting if needed.",
+      "top_frame and pop_frame raise IndexError on an empty frame list.",
+      "validate_stack raises ValueError on an invalid envelope or invalid top frame. Lower frames are validated when they become current."
+    ]
+  },
+  "recipes": {
+    "one_shot_instance": [
+      "Declare a type with kind set to instance-based and a dispatch hook.",
+      "Submit a stack with a None target instance to create one fresh worker.",
+      "Consume the request frame and place results in REGISTERS or arrange a continuation.",
+      "Call request_machine_retirement and return normally.",
+      "When waiting on a reply, address it to get_machine_address and hold the instance UP with set_machine_busy(True) until the reply is processed."
+    ],
+    "tk_application": [
+      "On main, create a Tk root and configure the TKINTER singleton alongside workers and providers.",
+      "Build widgets on TKINTER and send blocking I/O to another machine.",
+      "Route result continuations to TKINTER. Use a busy hold for outstanding obligations if shutdown can overlap them.",
+      "Use run_tk(root) on main. Route window-close intent through set_desired_state(False), after admitting any fresh work that should be preserved.",
+      "Destroy the application-owned root on main after the runtime returns."
+    ]
+  },
+  "failure_and_recovery": [
+    "A declined submission is a normal Boolean result and leaves custody with the sender.",
+    "A fatal hook failure, worker launch failure, or undeliverable admitted continuation ends normal processing.",
+    "The blocking run API raises RuntimeError with the original failure chained after cooperative worker exit. A blocked hook can delay return.",
+    "Drain lost-and-found before configure_system resets it.",
+    "Expected application errors can travel in the stack registers as results. The notes editor uses this pattern to preserve unsaved data and reverse desired DOWN on write failure."
+  ],
+  "verification": {
+    "install_from_repository_root": "python -m pip install -e . -e ./examples/tk-notes",
+    "run_tests": "python -m pytest -q",
+    "gui_requirement": "Python with Tkinter and a desktop display. Each GUI scenario runs in a fresh process."
+  }
+}

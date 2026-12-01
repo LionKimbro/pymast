@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn to build Python and Tkinter programs with PyMaST machines and mobile stacks.">
+  <title>PyMaST User Manual</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172c31;
+      --muted: #465e63;
+      --accent: #086858;
+      --accent-dark: #064d42;
+      --paper: #fbfcf9;
+      --panel: #eaf3ef;
+      --line: #cdded7;
+      --code: #153336;
+      font: 100%/1.6 system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    a { color: var(--accent-dark); text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid #c67736; outline-offset: 4px; }
+    :target { scroll-margin-block-start: 1.25rem; }
+
+    .skip-link {
+      position: absolute;
+      inset: .5rem auto auto .5rem;
+      padding: .5rem .75rem;
+      color: var(--ink);
+      background: white;
+      transform: translateY(-150%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    header { background: #102d30; color: #f5fbf8; padding: 3.75rem 1.5rem 3.25rem; }
+    .masthead, .layout, footer > div { max-width: 76rem; margin: auto; }
+    header h1 { margin: 0; font-size: clamp(2.35rem, 6vw, 4rem); line-height: 1.08; letter-spacing: -.045em; }
+    header p { max-width: 40rem; margin-block: 1rem 0; color: #d1e5dd; font-size: 1.12rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(10rem, 13rem) minmax(0, 53rem);
+      gap: clamp(2rem, 6vw, 5rem);
+      align-items: start;
+      padding: 2.75rem 1.5rem 4rem;
+    }
+    nav { position: sticky; top: 1.5rem; border-inline-start: 2px solid var(--line); padding-inline-start: 1rem; }
+    nav h2, nav ul { margin: 0; }
+    nav h2 { font-size: 1rem; }
+    nav ul { padding: .5rem 0 0; list-style: none; }
+    nav li + li { margin: 0; }
+    nav a { display: block; padding-block: .28rem; font-size: .95rem; }
+    section + section { margin-block-start: 3.25rem; padding-block-start: 2rem; border-block-start: 1px solid var(--line); }
+    main h2 { margin: 0 0 .6rem; font-size: clamp(1.6rem, 3.5vw, 2.12rem); line-height: 1.2; letter-spacing: -.025em; }
+    main h3 { margin: 1.8rem 0 .45rem; font-size: 1.2rem; line-height: 1.35; }
+    p, ul, ol { margin-block: .65rem 1rem; }
+    li + li { margin-block-start: .28rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em; }
+    :not(pre) > code { padding: .08em .24em; background: var(--panel); border-radius: .2em; overflow-wrap: anywhere; }
+    pre { padding: 1rem 1.2rem; border-radius: .5rem; background: var(--code); color: #f1fbf5; overflow-x: auto; line-height: 1.55; tab-size: 4; }
+    pre code { font-size: .88rem; }
+    .callout { border-inline-start: .25rem solid var(--accent); background: var(--panel); padding: .7rem 1rem; }
+    .route {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .45rem .75rem;
+      padding: .8rem 1rem;
+      background: var(--panel);
+      border-radius: .45rem;
+      font-weight: 650;
+    }
+    .route .arrow { color: var(--accent); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-block: .7rem 1rem; font-size: .95rem; }
+    caption { padding-block: 0 .5rem; text-align: left; font-weight: 700; }
+    th, td { padding: .6rem .65rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead th { background: var(--panel); }
+    th[scope="row"] { white-space: nowrap; }
+    dl { margin-block: 1rem; }
+    dt { margin-block-start: .9rem; font-weight: 700; }
+    dd { margin: .22rem 0 0; }
+    footer { padding: 1.35rem 1.5rem; background: var(--panel); color: var(--muted); }
+    footer ul { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+    footer li + li { margin: 0; }
+
+    @media (max-width: 48rem) {
+      header { padding-block: 2.5rem; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 1.75rem 3rem; }
+      nav { position: static; }
+      nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem; }
+    }
+    @media print {
+      header, pre, footer { background: white; color: black; }
+      header p { color: black; }
+      header, .layout { padding: 0; }
+      .layout { display: block; }
+      nav, .skip-link, footer { display: none; }
+      pre { white-space: pre-wrap; border: 1px solid #999; }
+      h2, h3 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#manual">Skip to content</a>
+  <header>
+    <div class="masthead">
+      <h1>PyMaST User Manual</h1>
+      <p>Run threaded Python machines, send work with mobile stacks, and keep Tkinter responsive while services start and stop.</p>
+    </div>
+  </header>
+  <div class="layout">
+    <nav aria-labelledby="contents">
+      <h2 id="contents">On this page</h2>
+      <ul>
+        <li><a href="#start">Get started</a></li>
+        <li><a href="#first-program">First program</a></li>
+        <li><a href="#machines">Machines and lifecycle</a></li>
+        <li><a href="#stacks">Mobile stacks and routing</a></li>
+        <li><a href="#retirement">One-shot instances</a></li>
+        <li><a href="#tkinter">Tkinter integration</a></li>
+        <li><a href="#api">API reference</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+      </ul>
+    </nav>
+    <main id="manual" tabindex="-1">
+      <section id="start">
+        <h2>Get started</h2>
+        <p>PyMaST implements Machine-and-Stack Transport within one Python process. Your program declares machine types and supplies their hooks. The CORE orders startup and shutdown and routes each stack to the machine that owns its next step.</p>
+        <p>From the repository root, install PyMaST with Python 3.10 or later.</p>
+        <pre><code>python -m pip install -e .</code></pre>
+        <h3>Try the Tkinter notes editor</h3>
+        <p>The notes editor is a separate package. TKINTER owns the window and the DISK worker opens and saves the UTF-8 note. Closing saves any pending edits. If saving fails, the editor keeps the unsaved text open for a retry.</p>
+        <pre><code>python -m pip install -e . -e ./examples/tk-notes
+pymast-notes notes.txt</code></pre>
+        <p>A missing file opens as a blank note. Save with the button or Ctrl+S. See the <a href="../../../examples/tk-notes/README.md">editor README</a> for its command-line options.</p>
+      </section>
+
+      <section id="first-program">
+        <h2>First program</h2>
+        <p>This worker-only program starts a RESULTS singleton, then a DRIVER that depends on it. The driver launches a fresh SQUARE instance. The instance computes an answer, asks to retire, and returns the same stack to RESULTS. RESULTS prints the answer and asks the runtime to shut down.</p>
+        <p class="route">DRIVER <span class="arrow" aria-hidden="true">→</span> SQUARE <span class="arrow" aria-hidden="true">→</span> RESULTS</p>
+        <p>Save as <code>square_demo.py</code> and run <code>python square_demo.py</code>. Expected output is <code>42² = 1764</code>.</p>
+        <pre data-runnable="first-program"><code>from pymast import (
+    configure_system, request_machine_retirement, run_system,
+    set_desired_state, submit_stack,
+)
+from pymast.mobile_stack import create_frame, create_stack, pop_frame, push_frame
+
+
+def handle_when_driver_starts():
+    stack = create_stack()
+    stack["REGISTERS"]["number"] = 42
+    push_frame(stack, create_frame("RESULTS", "DISPLAY"))
+    push_frame(stack, create_frame("SQUARE", "CALCULATE"))
+    if not submit_stack(stack):
+        raise RuntimeError("Could not start the calculation")
+
+
+def handle_when_square_receives_calculation(stack):
+    pop_frame(stack)
+    registers = stack["REGISTERS"]
+    registers["answer"] = registers["number"] ** 2
+    request_machine_retirement()
+
+
+def handle_when_results_receives_answer(stack):
+    pop_frame(stack)
+    registers = stack["REGISTERS"]
+    print(f'{registers["number"]}² = {registers["answer"]}')
+    set_desired_state(False)
+
+
+def main():
+    configure_system({
+        "RESULTS": {"dispatch": handle_when_results_receives_answer},
+        "DRIVER": {
+            "providers": ["RESULTS"],
+            "setup": handle_when_driver_starts,
+        },
+        "SQUARE": {
+            "kind": "instance-based",
+            "providers": ["RESULTS"],
+            "dispatch": handle_when_square_receives_calculation,
+        },
+    })
+    run_system()
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+      </section>
+
+      <section id="machines">
+        <h2>Machines and lifecycle</h2>
+        <p>Each type declaration may set <code>kind</code>, <code>providers</code>, <code>setup</code>, <code>dispatch</code>, and <code>teardown</code>. Type names start with an uppercase ASCII letter and may contain uppercase letters, digits, and hyphens. CORE is reserved. TKINTER is a singleton that runs on main.</p>
+        <ul>
+          <li>A <strong>singleton</strong> is configured in advance and starts as part of bringing the system UP. This is the default kind. Its address is the lowercase type name.</li>
+          <li>An <strong>instance-based type</strong> starts empty. An accepted launch allocates a fresh address such as <code>square-1</code>. The allocator skips collisions, and an address stays retired for the rest of the run.</li>
+          <li>A <strong>provider</strong> is a declared singleton dependency. All providers must be UP before a machine can start, and they remain UP until that dependent completes teardown. The configuration must be acyclic.</li>
+        </ul>
+        <p>Setup and teardown are optional zero-argument hooks. Dispatch is an optional one-argument hook that handles an accepted stack. A machine needs a dispatcher to receive stacks. Hooks run synchronously on the machine's owning thread.</p>
+        <div class="table-scroll" role="region" aria-label="Lifecycle states" tabindex="0">
+          <table>
+            <caption>Actual machine states</caption>
+            <thead><tr><th scope="col">State</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>DOWN</code></th><td>The machine has no active service. Its provider claims are released.</td></tr>
+              <tr><th scope="row"><code>RISING</code></th><td>Setup is committed. Providers stay UP. A newly created instance already owns its launch stack.</td></tr>
+              <tr><th scope="row"><code>UP</code></th><td>The machine can dispatch work and receive eligible named deliveries.</td></tr>
+              <tr><th scope="row"><code>FALLING</code></th><td>Teardown is committed. The machine still holds its providers through teardown.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Desired state and actual state are separate. <code>set_desired_state(False)</code> stops fresh admission and lets accepted work settle. A committed transition finishes before the machine reacts to a reversal. <code>set_desired_state(True)</code> can resume startup before final close. The run returns after normal shutdown and worker joins. Configure again before running a new session.</p>
+      </section>
+
+      <section id="stacks">
+        <h2>Mobile stacks and routing</h2>
+        <p>A mobile stack is a mutable dictionary with type marker <code>MOBILE-STACK</code>, a <code>STACK</code> list, and a shared <code>REGISTERS</code> dictionary. The last frame in <code>STACK</code> is the next operation. To arrange a reply, push the reply frame first and the request frame last.</p>
+        <div class="table-scroll" role="region" aria-label="Frame fields and routing" tabindex="0">
+          <table>
+            <caption>Frame fields</caption>
+            <thead><tr><th scope="col">Key</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>TARGET-MACHINE</code></th><td>The configured machine type, such as <code>DISK</code>.</td></tr>
+              <tr><th scope="row"><code>TARGET-INSTANCE</code></th><td><code>None</code> selects the configured singleton or requests a fresh instance of an instance-based type. An address selects an existing UP instance of that type.</td></tr>
+              <tr><th scope="row"><code>OPERATION</code></th><td>A string interpreted by the receiving dispatcher, or <code>None</code>.</td></tr>
+              <tr><th scope="row"><code>PAYLOAD</code></th><td>Data for this frame. Use registers for data shared across the trip.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A launch requires UP providers. The core fills in the fresh address on the accepted launch frame and dispatches it after setup. A named address must match both the type and a currently UP instance. Set the field on the frame before submission.</p>
+        <pre><code>frame = create_frame("SQUARE", "CONTINUE")
+frame["TARGET-INSTANCE"] = "square-1"
+push_frame(stack, frame)</code></pre>
+        <p class="callout"><strong>Follow custody.</strong> A true return from <code>submit_stack()</code> transfers the stack and its mutable contents. A false return leaves them with you. Inside a dispatch hook, arrange the current stack's continuation and return. The core routes a remaining frame as normal settlement or completes an empty stack.</p>
+        <p>Use <code>["priority"]</code> to enqueue ahead of normal work. Both inboxes are FIFO and priority takes effect at the next dispatch. Use <code>["settlement"]</code> only to complete an accepted obligation. Settlement can still reach an eligible destination during shutdown and can launch an instance if its providers are UP. Combine the flags as <code>["priority", "settlement"]</code> when both apply.</p>
+      </section>
+
+      <section id="retirement">
+        <h2>One-shot instances</h2>
+        <p>For a task-specific instance, prepare the result, call <code>request_machine_retirement()</code> from a hook, then return. The request closes fresh admission to its address. The instance forwards its continuation, drains accepted work, tears down, and is removed after its thread exits. The system can continue to desire UP throughout.</p>
+        <p>If the instance still expects a reply, hold it UP with <code>set_machine_busy(True)</code> before forwarding the request. Give the reply frame the instance's address from <code>get_machine_address()</code>. The continuation can reach the retiring instance as settlement while it remains UP. Clear the hold after processing the reply. Leave retirement unrequested to keep the instance available for fresh follow-up work while the system desires UP.</p>
+      </section>
+
+      <section id="tkinter">
+        <h2>Tkinter integration</h2>
+        <ol>
+          <li>Create your <code>tkinter.Tk</code> root on the main thread. Declare a <code>TKINTER</code> singleton plus the worker types you need.</li>
+          <li>Build widgets in the TKINTER setup hook. Put file I/O and other blocking work on a worker. Use a continuation addressed to TKINTER to apply its result to widgets.</li>
+          <li>Call <code>run_tk(root)</code> on the main thread. It enters the event loop, starts the core, and processes Tk work in bounded batches. Callbacks can submit work once the destination is UP.</li>
+          <li>Wire the window close action to request desired DOWN. Submit any fresh work you need to preserve before the cutoff. Use a busy hold if the Tk machine owes a reply. Destroy the application-owned root on main after <code>run_tk()</code> returns.</li>
+        </ol>
+        <p>The host checks a coalesced wake flag on main, typically every 15 ms when idle. Keep Tk hooks short and pass plain data across threads. The application controls what a save error means. The editor uses a result frame to display the error and requests UP before releasing its shutdown hold.</p>
+        <p>Read the complete <a href="../../../examples/tk-notes/src/pymast_notes/editor.py">notes editor source</a> to see setup, dispatch, teardown, and the window close callback together.</p>
+      </section>
+
+      <section id="api">
+        <h2>API reference</h2>
+        <h3><code>pymast</code></h3>
+        <dl>
+          <dt><code>configure_system(declarations)</code></dt><dd>Install machine type declarations and reset the run's state. Call before starting a run.</dd>
+          <dt><code>run_system()</code></dt><dd>Run the worker-only system until it closes. A configuration with TKINTER uses <code>run_tk</code>.</dd>
+          <dt><code>run_tk(root)</code></dt><dd>Run the configured Tk application on main. The caller owns the root.</dd>
+          <dt><code>get_lifecycle()</code></dt><dd>Read a detached snapshot with <code>phase</code>, <code>system_should_be_up</code>, and <code>machines</code>. Each machine reports its <code>type</code>, <code>address</code>, <code>state</code>, <code>providers</code>, <code>busy</code>, and <code>retiring</code>. Singletons use type names as keys and dynamic instances use addresses.</dd>
+          <dt><code>set_desired_state(should_be_up)</code></dt><dd>Request a Boolean direction. Returns whether the running core accepted the request.</dd>
+          <dt><code>get_machine_address()</code></dt><dd>Return the current machine's address from inside a hook.</dd>
+          <dt><code>set_machine_busy(busy)</code></dt><dd>Hold this machine UP for an outstanding obligation. Set <code>True</code> from a hook while UP and clear it when the obligation is resolved.</dd>
+          <dt><code>request_machine_retirement()</code></dt><dd>Request graceful retirement of the calling instance-based machine.</dd>
+          <dt><code>submit_stack(stack, flags=None)</code></dt><dd>Submit a stack with a nonempty frame list. Returns whether the core accepted custody.</dd>
+          <dt><code>take_lost_stack()</code></dt><dd>Take ownership of one undeliverable or interrupted admitted stack, or get <code>None</code> if the queue is empty. Recover these before reconfiguring.</dd>
+        </dl>
+        <h3><code>pymast.mobile_stack</code></h3>
+        <dl>
+          <dt><code>create_stack()</code></dt><dd>Create an empty mobile stack.</dd>
+          <dt><code>create_frame(target, operation)</code></dt><dd>Create a frame with a type and operation. Instance and payload start as <code>None</code>.</dd>
+          <dt><code>push_frame(stack, frame)</code></dt><dd>Append a frame at the top of the stack.</dd>
+          <dt><code>top_frame(stack)</code></dt><dd>Read the current frame. Raises <code>IndexError</code> on an empty stack.</dd>
+          <dt><code>pop_frame(stack)</code></dt><dd>Remove and return the current frame. Raises <code>IndexError</code> on an empty stack.</dd>
+          <dt><code>validate_stack(stack)</code></dt><dd>Check the envelope and current frame. Raises <code>ValueError</code> when malformed. Frames below the top are checked when they become routing targets.</dd>
+        </dl>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <dl>
+          <dt>Submission returned false</dt>
+          <dd>Inspect <code>get_lifecycle()</code>. Confirm the type has a dispatcher, the address matches, and the named destination is UP. Check the system's desired direction and the target's retirement state. For a fresh instance, check that every declared provider is UP.</dd>
+          <dt>Shutdown is waiting</dt>
+          <dd>Check for a set busy hold, a dependent that is still active, or a hook that has yet to return. Keep a reply target UP until its last expected reply arrives.</dd>
+          <dt>The runtime raised <code>RuntimeError</code></dt>
+          <dd>Inspect its chained cause. An exception in a hook, a failed worker launch, or an undeliverable admitted continuation can end the run. Worker exit is cooperative, so a blocked hook can delay the error reaching the host. Drain lost stacks before configuring again.</dd>
+          <dt>Running the tests</dt>
+          <dd>Install the library, the notes editor, and pytest. Run <code>python -m pytest -q</code> from the repository root. The Tk integration tests require a display and run each editor scenario in its own process.</dd>
+        </dl>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <div>
+      <ul>
+        <li><a href="../agent/manual.json">Agent reference (JSON)</a></li>
+        <li><a href="../../../README.md">Project README</a></li>
+        <li><a href="../../architecture/instance-based-machines.md">Instance design notes</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

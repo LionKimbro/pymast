@@ -12,3 +12,15 @@ major: true
 indent: 2
 
   I just told it to implement it from PDF.  But it's missing some things.  For example I notice it can only support single-instance machines right now.
+== 2026-12-01 12:06:40 ==
+guid: 9b2ef07c-1f90-4f20-bf7a-899afc9fe6dc
+date: 2026-12-01
+time: 12:06:40
+hook: added instance-based machines
+tags: 
+major: false
+indent: 2
+
+  These need to be tested, ...
+  I also need to make documentation for the system.  Maybe.  I mean, AI's really good at just reading the source, too..
+  But I think I want to set the intentions clear as well.  "Here's the shape of what this shall become, and here's what's intended."

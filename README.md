@@ -5,6 +5,9 @@ startup and shutdown and passes mobile stacks between machines.
 Workers run on their own threads. A program using Tkinter can declare
 TKINTER as a machine and run it on the main thread.
 
+- [Human manual (HTML)](docs/manuals/human/index.html)
+- [Agent manual (JSON)](docs/manuals/agent/manual.json)
+
 ## Try the notes editor
 
 The editor is a separate distribution that depends on PyMaST. It
