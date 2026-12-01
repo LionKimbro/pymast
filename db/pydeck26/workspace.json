@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "selected-tab-id": "68cb52e755274b7d890e3b3af81aec94",
+  "tabs": [
+    {
+      "id": "cockpit",
+      "label": "Cockpit",
+      "row-ids": [
+        "overview",
+        "working",
+        "whiteboard"
+      ],
+      "scroll-position": 0.0
+    },
+    {
+      "id": "68cb52e755274b7d890e3b3af81aec94",
+      "label": "Git",
+      "row-ids": [
+        "11d9aebba0ed49cbb9980ad188110efd",
+        "0df3942fec9e46ea9844811477b776e2"
+      ],
+      "scroll-position": 0.0
+    }
+  ],
+  "rows": {
+    "overview": {
+      "column-count": 2,
+      "height": 230,
+      "sash-proportions": [
+        0.5
+      ]
+    },
+    "working": {
+      "column-count": 2,
+      "height": 290,
+      "sash-proportions": [
+        0.5
+      ]
+    },
+    "whiteboard": {
+      "column-count": 1,
+      "height": 240,
+      "sash-proportions": []
+    },
+    "11d9aebba0ed49cbb9980ad188110efd": {
+      "column-count": 1,
+      "height": 412,
+      "sash-proportions": []
+    },
+    "0df3942fec9e46ea9844811477b776e2": {
+      "column-count": 1,
+      "height": 260,
+      "sash-proportions": []
+    }
+  },
+  "positions": {
+    "overview/column-1": {
+      "panel-id": "project-structure"
+    },
+    "overview/column-2": {
+      "panel-id": "project-dictionary"
+    },
+    "working/column-1": {
+      "panel-id": "project-conversations"
+    },
+    "working/column-2": {
+      "panel-id": "project-ideas"
+    },
+    "whiteboard/column-1": {
+      "panel-id": "project-whiteboard"
+    },
+    "11d9aebba0ed49cbb9980ad188110efd/column-1": {
+      "panel-id": "project-git"
+    },
+    "0df3942fec9e46ea9844811477b776e2/column-1": {
+      "panel-id": "project-captains-log"
+    }
+  },
+  "panels": {
+    "project-structure": {
+      "id": "project-structure",
+      "type": "STRUCTURE",
+      "label": "Structure",
+      "source": "project"
+    },
+    "project-dictionary": {
+      "id": "project-dictionary",
+      "type": "DICTIONARY",
+      "label": "Dictionary",
+      "source": "project"
+    },
+    "project-conversations": {
+      "id": "project-conversations",
+      "type": "CONVERSATIONS",
+      "label": "Conversations",
+      "source": "project"
+    },
+    "project-ideas": {
+      "id": "project-ideas",
+      "type": "IDEAS",
+      "label": "Ideas",
+      "source": "project"
+    },
+    "project-whiteboard": {
+      "id": "project-whiteboard",
+      "type": "WHITEBOARD",
+      "label": "Whiteboard",
+      "source": "project"
+    },
+    "project-git": {
+      "id": "project-git",
+      "type": "GIT",
+      "label": "Git",
+      "source": "project"
+    },
+    "project-captains-log": {
+      "id": "project-captains-log",
+      "type": "CAPTAINS_LOG",
+      "label": "Captain's Log",
+      "source": "project"
+    }
+  }
+}

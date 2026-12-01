@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pymast-notes"
+version = "0.1.0"
+description = "A Tkinter text editor built on PyMaST"
+requires-python = ">=3.10"
+dependencies = ["pymast>=0.1.0"]
+
+[project.scripts]
+pymast-notes = "pymast_notes.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Implementation of PyMaST",
+  "hook": "basic setup for implementation",
+  "purpose": "PyMaST -- a Python package that implements the basic pymast structure (including tkinter considerations) for use in Python tkinter programs",
+  "options": {
+    "encourage-questions": true,
+    "request-ack": true
+  },
+  "documents": {
+    "lions_dictionary_for_llms": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Read this for high-level orientation to Lion's recurring concepts, systems, and vocabulary."
+    },
+    "lions_dictionary_for_llms.abbreviated.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Read this for an abbreviated high-level orientation to Lion's recurring concepts, systems, and vocabulary."
+    },
+    "project-structure.python-2026-03.agent-guide.compact.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "Read this for a brief overview of how Lion's projects and repositories are organized."
+    },
+    "lionsphilosophyofprogramming.2025.simplified": {
+      "selected": false,
+      "designation": "required",
+      "reason": "These are the programming guidelines that you shall implement the program with."
+    },
+    "lionsphilosophyofprogramming.style-cards-2026.globals.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "Program with this philosophy of Globals."
+    },
+    "lionsphilosophyofprogramming.style-cards-2026.function-names.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "When creating functions, name them like this."
+    },
+    "lionsphilosophyofprogramming.style-cards-2026.function-arguments.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "When creating functions, create their parameter lists like this."
+    },
+    "lionsphilosophyofprogramming.style-cards-2026.machines.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "Program like you are making little Machines, not abstractions."
+    },
+    "lionsphilosophyofprogramming.style-cards-2026.registers.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "Here is how to use registers in the machines you write."
+    },
+    "lionsphilosophyofprogramming.style-cards-2026.python.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "These are the broad things to hold in mind when writing Python programs for Lion."
+    },
+    "bounded-agentic-development.method.v1": {
+      "selected": true,
+      "designation": "required",
+      "reason": "The development process we will use to meet our goal."
+    },
+    "lions-docs.description.json-document-format-for-llms.v1": {
+      "selected": false,
+      "designation": "recommended",
+      "reason": "Read this when writing JSON documents intended for Lion's systems or for LLM consumption."
+    },
+    "lions-docs.description.json-document-format-for-llms.minimal.v1": {
+      "selected": false,
+      "designation": "recommended",
+      "reason": "A condensed version of the JSON documentation-writing guide; read this for the essentials when the full guide is more than you need."
+    },
+    "softspec.spec.v3": {
+      "selected": false,
+      "designation": "recommended",
+      "reason": "Read this when specifying data structures in JSON documents; SoftSpec is the preferred approach."
+    },
+    "lionscliapp.reference.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "The program you are implementing will be built with the lionscliapp framework. Read this so that you know how to use it."
+    },
+    "machine-root.package.description.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Read this when the application needs to resolve named machine-local resources through Machine Root."
+    },
+    "lions-tkinter-development-conventions.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "When you write tkinter user interfaces, follow these guidelines."
+    },
+    "tkintertester.reference": {
+      "selected": false,
+      "designation": "required",
+      "reason": "When you write Tkinter GUI tests, use tkintertester. Read this so that you understand the harness, its event-loop-native test model, and its rules."
+    },
+    "tkintertester.with_lionscliapp.spec.v0.1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "When you combine tkintertester with lionscliapp, follow this integration pattern so the CLI lifecycle and Tk test lifecycle stay correctly separated."
+    },
+    "NOT ASSIGNED YET - USE tkmachina/docs/manual": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Explains how to use tkMachina, a Little Castles system for making tkinter applications"
+    },
+    "tkvillage.system-manual.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Explains how to use TkVillage, a lightweight procedural Tkinter host runtime."
+    },
+    "tkvillage.system-api-reference.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Provide a full user-facing API reference for the current TkVillage kernel."
+    },
+    "tkvillage.data-dictionary.app.v1": {
+      "selected": false,
+      "designation": "recommended",
+      "reason": "Document the runtime data owned by src/tkvillage/app.py using SoftSpec v3, including structural schemas and data-dictionary annotations for runtime ownership, lifecycle, reset behavior, and serialization boundaries."
+    },
+    "m1lattice.spec.core.v3": {
+      "selected": false,
+      "designation": "required",
+      "reason": "You are going to be handling M1 data. Read this so that you understand the core structure and behavior of M1 entities and aspects."
+    },
+    "m1lattice.spec.core.v3.brief": {
+      "selected": false,
+      "designation": "required",
+      "reason": "You are going to be handling M1 data. Read this so that you understand the core structure and behavior of M1 entities and aspects."
+    },
+    "m1lattice.spec.transport.v3": {
+      "selected": false,
+      "designation": "required",
+      "reason": "You are going to be storing or exchanging M1 data. Read this so that you understand its transport representation."
+    },
+    "m1lattice.vocab.linktypes.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Read this when choosing link types for relationships in M1 data."
+    },
+    "m1lattice.merging.guide.v2": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Read this when combining M1 transport units or reasoning about merge behavior."
+    },
+    "m1lattice.runtime-manual": {
+      "selected": false,
+      "designation": "required",
+      "reason": "Read this so that you know how to use the M1 runtime."
+    },
+    "reducer-core-architecture": {
+      "selected": false,
+      "designation": "required",
+      "reason": "The program will use the Reducer-Core Architecture. Read this to understand the architecture and its specific terms of use."
+    },
+    "cira.agentic-implementation-brief.v1": {
+      "selected": false,
+      "designation": "required",
+      "reason": "The program is likely to use, or may be required to use, the Coordinated Interactive Runtime Architecture (CIRA). Read this so that you know how to implement it."
+    }
+  }
+}
