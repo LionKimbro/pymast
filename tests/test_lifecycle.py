@@ -6,7 +6,8 @@ from unittest.mock import patch
 import pytest
 
 from pymast import (
-    configure_system, get_lifecycle, lifecycle, run_system,
+    configure_system, get_lifecycle, get_machine_address, lifecycle,
+    request_machine_retirement, run_system,
     set_desired_state, set_machine_busy, submit_stack, take_lost_stack,
 )
 from pymast.mobile_stack import create_frame, create_stack, pop_frame, push_frame
@@ -335,4 +336,273 @@ def test_failed_continuation_and_queued_work_return_via_lost_and_found():
     assert lost["REGISTERS"] == {"purpose": "lost continuation"}
     assert pop_frame(lost)["OPERATION"] == "REPLY"
     assert pop_frame(take_lost_stack())["OPERATION"] == "QUEUED"
+    assert take_lost_stack() is None
+
+
+def test_implicit_routes_create_distinct_instances_and_named_routes_reuse_them():
+    seen = SimpleQueue()
+    singleton_seen = SimpleQueue()
+
+    def handle_when_task_receives_addressed_work(stack):
+        frame = pop_frame(stack)
+        address = get_machine_address()
+        assert frame["TARGET-INSTANCE"] == address
+        seen.put((frame["OPERATION"], address, current_thread()))
+
+    def handle_when_singleton_receives_addressed_work(stack):
+        frame = pop_frame(stack)
+        singleton_seen.put((frame["TARGET-INSTANCE"], get_machine_address()))
+
+    configure_system({
+        "TASK-1": {"dispatch": handle_when_singleton_receives_addressed_work},
+        "TASK": {"kind": "instance-based", "dispatch": handle_when_task_receives_addressed_work},
+    })
+    assert machine_states() == {"TASK-1": "DOWN"}
+    with run_in_background():
+        wait_for_minimal_up()
+        assert submit_stack(make_stack("TASK-1", "SINGLETON"))
+        assert singleton_seen.get(timeout=5) == (None, "task-1")
+        explicit = make_stack("TASK-1", "SINGLETON")
+        explicit["STACK"][-1]["TARGET-INSTANCE"] = "task-1"
+        assert submit_stack(explicit)
+        assert singleton_seen.get(timeout=5) == ("task-1", "task-1")
+
+        assert submit_stack(make_stack("TASK", "FIRST"))
+        assert submit_stack(make_stack("TASK", "SECOND"), ["priority"])
+        spawned = {received[0]: received[1:] for received in (
+            seen.get(timeout=5), seen.get(timeout=5),
+        )}
+        first_address, first_worker = spawned["FIRST"]
+        second_address, second_worker = spawned["SECOND"]
+        assert (first_address, second_address) == ("task-2", "task-3")
+        assert first_worker is not second_worker
+
+        named = make_stack("TASK", "FOLLOW-UP")
+        named["STACK"][-1]["TARGET-INSTANCE"] = first_address
+        assert submit_stack(named)
+        assert seen.get(timeout=5) == ("FOLLOW-UP", first_address, first_worker)
+
+        wrong_type = make_stack("TASK", "WRONG-TYPE")
+        wrong_type["STACK"][-1]["TARGET-INSTANCE"] = "task-1"
+        assert not submit_stack(wrong_type)
+        assert pop_frame(wrong_type)["TARGET-INSTANCE"] == "task-1"
+        unknown = make_stack("TASK", "UNKNOWN")
+        unknown["STACK"][-1]["TARGET-INSTANCE"] = "task-99"
+        assert not submit_stack(unknown)
+        assert machine_states() == {"TASK-1": "UP", "task-2": "UP", "task-3": "UP"}
+
+    assert machine_states() == {"TASK-1": "DOWN"}
+    assert not first_worker.is_alive()
+    assert not second_worker.is_alive()
+    assert take_lost_stack() is None
+
+
+def test_settlement_can_start_instance_and_hold_its_provider_during_shutdown():
+    disk_setup = Event()
+    finish_disk_setup = Event()
+    disk_has_work = Event()
+    forward_work = Event()
+    task_setup = Event()
+    finish_task_setup = Event()
+    task_teardown = Event()
+    finish_task_teardown = Event()
+    seen = SimpleQueue()
+
+    def handle_when_disk_begins_setup():
+        disk_setup.set()
+        assert finish_disk_setup.wait(timeout=5)
+
+    def handle_when_disk_forwards_admitted_work(stack):
+        pop_frame(stack)
+        disk_has_work.set()
+        assert forward_work.wait(timeout=5)
+
+    def handle_when_task_begins_setup():
+        task_setup.set()
+        assert finish_task_setup.wait(timeout=5)
+
+    def handle_when_task_receives_launch_stack(stack):
+        frame = pop_frame(stack)
+        seen.put((frame["OPERATION"], get_machine_address()))
+
+    def handle_when_task_begins_teardown():
+        task_teardown.set()
+        assert finish_task_teardown.wait(timeout=5)
+
+    configure_system({
+        "DISK": {
+            "setup": handle_when_disk_begins_setup,
+            "dispatch": handle_when_disk_forwards_admitted_work,
+        },
+        "TASK": {
+            "kind": "instance-based",
+            "providers": ["DISK"],
+            "setup": handle_when_task_begins_setup,
+            "dispatch": handle_when_task_receives_launch_stack,
+            "teardown": handle_when_task_begins_teardown,
+        },
+    })
+    with run_in_background():
+        try:
+            assert disk_setup.wait(timeout=5)
+            too_early = make_stack("TASK", "BEFORE-PROVIDER")
+            assert not submit_stack(too_early)
+            assert too_early["STACK"][-1]["TARGET-INSTANCE"] is None
+            finish_disk_setup.set()
+            wait_for_minimal_up()
+
+            pending = make_stack("TASK", "SETTLE")
+            push_frame(pending, create_frame("DISK", "ACCEPT"))
+            assert submit_stack(pending)
+            assert disk_has_work.wait(timeout=5)
+            assert set_desired_state(False)
+            assert not submit_stack(make_stack("TASK", "FRESH"))
+            forward_work.set()
+
+            assert task_setup.wait(timeout=5)
+            assert machine_states() == {"DISK": "UP", "task-1": "RISING"}
+            during_setup = make_stack("TASK", "BEFORE-UP")
+            during_setup["STACK"][-1]["TARGET-INSTANCE"] = "task-1"
+            assert not submit_stack(during_setup, ["settlement"])
+            finish_task_setup.set()
+            assert seen.get(timeout=5) == ("SETTLE", "task-1")
+            assert task_teardown.wait(timeout=5)
+            assert machine_states() == {"DISK": "UP", "task-1": "FALLING"}
+
+            assert set_desired_state(True)
+            finish_task_teardown.set()
+            with lifecycle._lifecycle:
+                assert lifecycle._lifecycle.wait_for(
+                    lambda: "task-1" not in machine_states(), timeout=5,
+                )
+            stale = make_stack("TASK", "STALE")
+            stale["STACK"][-1]["TARGET-INSTANCE"] = "task-1"
+            assert not submit_stack(stale)
+            assert submit_stack(make_stack("TASK", "AFTER-REVERSAL"))
+            assert seen.get(timeout=5) == ("AFTER-REVERSAL", "task-2")
+        finally:
+            finish_disk_setup.set()
+            forward_work.set()
+            finish_task_setup.set()
+            finish_task_teardown.set()
+
+    assert machine_states() == {"DISK": "DOWN"}
+    assert take_lost_stack() is None
+
+
+def test_instance_based_types_cannot_be_providers_or_tkinter():
+    with pytest.raises(ValueError, match="provider TASK must be a singleton"):
+        configure_system({
+            "TASK": {"kind": "instance-based"},
+            "PANEL": {"providers": ["TASK"]},
+        })
+    with pytest.raises(ValueError, match="TKINTER must be a singleton"):
+        configure_system({"TKINTER": {"kind": "instance-based"}})
+
+
+def test_failed_instance_setup_preserves_the_admitted_launch_stack():
+    failure = ValueError("instance setup failed")
+
+    def handle_when_task_setup_fails():
+        assert get_machine_address() == "task-1"
+        raise failure
+
+    def handle_when_task_dispatches_after_setup(stack):
+        pytest.fail("A launch stack must wait for setup to complete")
+
+    configure_system({
+        "TASK": {
+            "kind": "instance-based",
+            "setup": handle_when_task_setup_fails,
+            "dispatch": handle_when_task_dispatches_after_setup,
+        },
+    })
+    assert machine_states() == {}
+    with pytest.raises(RuntimeError, match="lifecycle failure") as caught:
+        with run_in_background():
+            with lifecycle._lifecycle:
+                assert lifecycle._lifecycle.wait_for(
+                    lambda: get_lifecycle()["phase"] == "running", timeout=5,
+                )
+            assert submit_stack(make_stack("TASK", "LAUNCH"))
+
+    assert caught.value.__cause__ is failure
+    assert pop_frame(take_lost_stack()) == {
+        "TARGET-MACHINE": "TASK",
+        "TARGET-INSTANCE": "task-1",
+        "OPERATION": "LAUNCH",
+        "PAYLOAD": None,
+    }
+    assert take_lost_stack() is None
+
+
+def test_instance_can_retire_while_system_is_up_after_settling_its_work():
+    provider_has_work = Event()
+    finish_provider_work = Event()
+    final_result_seen = Event()
+    task_worker = SimpleQueue()
+
+    def handle_when_disk_receives_instance_work(stack):
+        operation = pop_frame(stack)["OPERATION"]
+        if operation == "READ":
+            provider_has_work.set()
+            assert finish_provider_work.wait(timeout=5)
+            stack["REGISTERS"]["result"] = "read finished"
+        else:
+            assert operation == "COMPLETE"
+            assert stack["REGISTERS"]["result"] == "read finished"
+            final_result_seen.set()
+
+    def handle_when_task_finishes_one_request(stack):
+        operation = pop_frame(stack)["OPERATION"]
+        if operation == "START":
+            task_worker.put(current_thread())
+            set_machine_busy(True)
+            request_machine_retirement()
+            reply = create_frame("TASK", "RESULT")
+            reply["TARGET-INSTANCE"] = get_machine_address()
+            push_frame(stack, reply)
+            push_frame(stack, create_frame("DISK", "READ"))
+        else:
+            assert operation == "RESULT"
+            set_machine_busy(False)
+            push_frame(stack, create_frame("DISK", "COMPLETE"))
+
+    def handle_when_task_releases_its_provider():
+        assert machine_states() == {"DISK": "UP", "task-1": "FALLING"}
+        assert get_lifecycle()["system_should_be_up"]
+
+    configure_system({
+        "DISK": {"dispatch": handle_when_disk_receives_instance_work},
+        "TASK": {
+            "kind": "instance-based",
+            "providers": ["DISK"],
+            "dispatch": handle_when_task_finishes_one_request,
+            "teardown": handle_when_task_releases_its_provider,
+        },
+    })
+    with run_in_background():
+        try:
+            wait_for_minimal_up()
+            assert submit_stack(make_stack("TASK", "START"))
+            assert provider_has_work.wait(timeout=5)
+            worker = task_worker.get(timeout=5)
+            machine = get_lifecycle()["machines"]["task-1"]
+            assert machine["state"] == "UP"
+            assert machine["retiring"] and machine["busy"]
+            fresh = make_stack("TASK", "FRESH")
+            fresh["STACK"][-1]["TARGET-INSTANCE"] = "task-1"
+            assert not submit_stack(fresh)
+            finish_provider_work.set()
+            assert final_result_seen.wait(timeout=5)
+            with lifecycle._lifecycle:
+                assert lifecycle._lifecycle.wait_for(
+                    lambda: "task-1" not in machine_states(), timeout=5,
+                )
+            assert not worker.is_alive()
+            assert not submit_stack(fresh, ["settlement"])
+            assert machine_states() == {"DISK": "UP"}
+        finally:
+            finish_provider_work.set()
+
     assert take_lost_stack() is None
