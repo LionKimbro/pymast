@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "selected-tab-id": "68cb52e755274b7d890e3b3af81aec94",
+  "selected-tab-id": "cockpit",
   "tabs": [
     {
       "id": "cockpit",
@@ -32,7 +32,7 @@
     },
     "working": {
       "column-count": 2,
-      "height": 290,
+      "height": 417,
       "sash-proportions": [
         0.5
       ]

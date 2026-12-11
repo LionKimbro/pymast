@@ -1,1 +1,12 @@
-{"items": []}
+{
+  "items": [
+    {
+      "id": "8fa9cb74-bd0e-4860-b931-dd4f5b397432",
+      "date": "2026-12-11",
+      "title": "Historical Reconstruction Work",
+      "url": "https://chatgpt.com/c/6b1bcff8-0f04-83e8-aa2d-5042f1efd1c3",
+      "hook": "\"how did this repo get here?\"",
+      "description": "Short story -- I was at Robert's, and needed a place to work on the PDF;\nI did it here, a bit by mistake.\n\nUse repo/pexcon/ for main ongoing implementation of PyMaST."
+    }
+  ]
+}

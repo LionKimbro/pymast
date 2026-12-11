@@ -24,3 +24,14 @@ indent: 2
   These need to be tested, ...
   I also need to make documentation for the system.  Maybe.  I mean, AI's really good at just reading the source, too..
   But I think I want to set the intentions clear as well.  "Here's the shape of what this shall become, and here's what's intended."
+== 2026-12-11 02:47:18 ==
+guid: 66e8151c-cb8f-4000-abe4-2ae4eba7f626
+date: 2026-12-11
+time: 02:47:18
+hook: FREEZE
+tags: freeze
+major: true
+indent: 2
+
+  I'm freezing this as a reference implementation.  It was made when I went to Robert's, impatient, from the PDF (#0100 in the repository.)
+  Development resumes in pexcon/.

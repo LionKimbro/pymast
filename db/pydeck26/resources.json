@@ -1,1 +1,10 @@
-{"items": []}
+{
+  "items": [
+    {
+      "path": "docs/raw/",
+      "filename": "0100__pymast-pexcon-project-handbook.pdf",
+      "hook": "The core PDF document from pexcon/ that I used to seed this implementation.",
+      "kind": "file"
+    }
+  ]
+}
